@@ -34,6 +34,7 @@
 /********************************Public Functions***********************************/
 
 void UART_Init();
+
 void UART_Beaglebone_Init();
 void UART_Beaglebone_Int_Init();
 extern void UART_Beagle_Handler(void);

@@ -56,6 +56,7 @@ void MutimodDAC_Init(void) {
 
     GPIOPinTypeSSI(GPIO_PORTB_BASE, GPIO_PIN_4 | GPIO_PIN_6 | GPIO_PIN_7);
 
+//    SSIConfigSetExpClk(SSI2_BASE, SysCtlClockGet(), SSI_FRF_MOTO_MODE_0, SSI_MODE_MASTER, 20000000, 12);
     SSIConfigSetExpClk(SSI2_BASE, SysCtlClockGet(), SSI_FRF_MOTO_MODE_0, SSI_MODE_MASTER, 20000000, 12);
 
     SSIEnable(SSI2_BASE);
@@ -66,16 +67,16 @@ void MutimodDAC_Init(void) {
 
     uint32_t timer_period;
 
-    SysCtlPeripheralEnable(SYSCTL_PERIPH_TIMER1);
-    TimerConfigure(TIMER1_BASE, TIMER_CFG_PERIODIC);
-
-    timer_period = SysCtlClockGet() / DAC_SAMPLE_FREQUENCY_HZ;
-    TimerLoadSet(TIMER1_BASE, TIMER_A, timer_period - 1);
-
-    // Register the interrupt handler
-    TimerIntEnable(TIMER1_BASE, TIMER_TIMA_TIMEOUT);
-    TimerEnable(TIMER1_BASE, TIMER_A);
-
+//    SysCtlPeripheralEnable(SYSCTL_PERIPH_TIMER1);
+//    TimerConfigure(TIMER1_BASE, TIMER_CFG_PERIODIC);
+//
+//    timer_period = SysCtlClockGet() / DAC_SAMPLE_FREQUENCY_HZ;
+//    TimerLoadSet(TIMER1_BASE, TIMER_A, timer_period - 1);
+//
+//    // Register the interrupt handler
+//    TimerIntEnable(TIMER1_BASE, TIMER_TIMA_TIMEOUT);
+//    TimerEnable(TIMER1_BASE, TIMER_A);
+//
 //    TimerIntRegister(TIMER1_BASE, TIMER_A, DAC_Timer_Handler);
 }
 
@@ -118,3 +119,46 @@ uint32_t MutimodDAC_Read(uint32_t reg_address) {
 }
 
 /********************************Public Functions***********************************/
+
+
+// MutimodDAC_WriteBatchNonBlocking
+// Writes multiple samples to DAC using batched CS control
+// Assumes samples are already formatted as 16-bit DAC words (12-bit left-aligned)
+// Returns: number of samples successfully written (0 to count)
+// Note: CS is asserted once at start and deasserted once at end after all samples are sent
+// Uses blocking SSI writes (like original) but batches CS control for efficiency
+uint32_t MutimodDAC_WriteBatchNonBlocking(uint16_t *samples, uint32_t count) {
+    if(count == 0) return 0;
+
+    // Limit to reasonable batch size
+    if(count > 8) count = 8;
+
+    // Assert CS once for the entire batch
+    GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, 0);
+
+    uint32_t samples_written = 0;
+
+    // Process each sample (using blocking writes like original for reliability)
+    for(uint32_t i = 0; i < count; i++) {
+        // Format DAC packet exactly like MutimodDAC_Write
+        uint32_t packet = ((DAC_OUT_REG << 19) & 0x1F) |
+                         ((DAC_WRITE_CMD << 17) & 0x03) |
+                         (samples[i] & 0xFFFF);
+
+        // Send upper 12 bits (first transfer) - bits 23-12
+        SSIDataPut(SSI2_BASE, packet >> 12);
+        while (SSIBusy(SSI2_BASE));
+
+        // Send lower 12 bits (second transfer) - bits 11-0
+        // Note: SSI is 12-bit, so sending 'packet' will only send lower 12 bits
+        SSIDataPut(SSI2_BASE, packet);
+        while (SSIBusy(SSI2_BASE));
+
+        samples_written++;
+    }
+
+    // Deassert CS after all samples are sent
+    GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, GPIO_PIN_1);
+
+    return samples_written;
+}

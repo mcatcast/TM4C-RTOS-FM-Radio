@@ -14,7 +14,7 @@
 /******************************Data Type Definitions********************************/
 
 #define FIFO_SIZE 16
-#define MAX_NUMBER_OF_FIFOS 4
+#define MAX_NUMBER_OF_FIFOS 5
 
 /******************************Data Type Definitions********************************/
 

@@ -17,7 +17,7 @@
 
 #define PADDING 2
 
-#define FONT_SIZE 1
+#define FONT_SIZE 3
 #define SEQUENTIAL_CHAR_SPACE 6
 #define CHAR_SIZE (SEQUENTIAL_CHAR_SPACE + (FONT_SIZE<<1) + (FONT_SIZE>>1) + (FONT_SIZE>>1))
 #define NEW_LINE ((FONT_SIZE<<3) + 2)

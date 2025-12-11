@@ -14,6 +14,7 @@
 #include "multimod_PCA9956b.h"
 #include "multimod_mic.h"
 #include "multimod_dac.h"
+#include "multimod_beagle_audio.h"
 
 static void multimod_init() {
     UART_Init();
@@ -24,12 +25,26 @@ static void multimod_init() {
     UARTprintf("Screen Init... ");
     ST7789_Init();
     UARTprintf("Okay\n");
+//
+//    UARTprintf("Beagle UART Audio Init... ");
+//    Beagle_UART_DMA_init();
+//    Verify_uDMA_Configuration();
+//    UARTprintf("Okay\n");
+
+
+//
+    UARTprintf("Beagle UART Init... ");
+    UART_Beaglebone_Init();
+////    UART_Beaglebone_Int_Init();
+    UARTprintf("Okay\n");
+
+
 
     UARTprintf("BMI Init... ");
     BMI160_Init();
     UARTprintf("Okay\n");
 
-//    UARTprintf("BMI Init... ");
+//    UARTprintf("OPT Init... ");
 //    OPT3001_Init();
 //    UARTprintf("Okay\n");
 
@@ -46,13 +61,32 @@ static void multimod_init() {
     PCA9956b_Init();
     UARTprintf("Okay\n");
 
-    UARTprintf("Mic Init... ");
-    MultimodMic_Init();
-    UARTprintf("Okay\n");
+//    UARTprintf("Mic Init... ");
+//    MultimodMic_Init();
+//    UARTprintf("Okay\n");
 
     UARTprintf("DAC Init... ");
     MutimodDAC_Init();
     UARTprintf("Okay\n");
+
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
+    GPIOPinTypeGPIOOutput(GPIO_PORTA_BASE, GPIO_PIN_3);
+
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOF);
+    GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE, GPIO_PIN_1);
+
+//    UARTprintf("Beagle SSI DMA Timer Init... ");
+
+    //    Beagle_UART_DMA_init();
+//    Beagle_SSI_DMA_Init();
+//    UART_SSI_DMA_Init();
+//    UARTprintf("Okay\n");
+
+
+//    UARTprintf("Beagle Audio (UART + SSI2 DMA) Init... ");
+//    MultimodBeagleAudioInit();
+//    Verify_uDMA_Configuration();
+//    UARTprintf("Okay\n");
 
 }
 

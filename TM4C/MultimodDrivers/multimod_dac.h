@@ -43,6 +43,7 @@ uint32_t MutimodDAC_Read(uint32_t reg_address);
 
 extern void DAC_Timer_Handler(void);
 
+uint32_t MutimodDAC_WriteBatchNonBlocking(uint16_t *samples, uint32_t count);
 /********************************Public Functions***********************************/
 
 /*******************************Private Variables***********************************/

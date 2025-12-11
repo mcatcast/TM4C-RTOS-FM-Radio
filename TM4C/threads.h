@@ -30,8 +30,19 @@ semaphore_t sem_Beagle_UART;
 
 
 /********************************Thread Functions***********************************/
+void idle(void);
 
+void configShare_thread(void);
+void signaladjuster_thread(void);
+void display_thread(void);
+void spectrum_thread(void);
+void magnitude_thread(void);
 
+void Poll_Joystick(void);
+
+void DAC_Timer_Handler(void);
+void UART_Beagle_Handler(void);
+void UART_DMA_Handler(void);
 /********************************Thread Functions***********************************/
 
 
